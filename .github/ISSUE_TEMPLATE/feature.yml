@@ -1,0 +1,27 @@
+name: Feature request / 功能建议
+description: Describe a workflow QuotaPilot could improve. 可用中文或英文填写。
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use fictional accounts. Keep sign-in data, logs and credentials private.
+        请使用虚构账号举例，勿公开登录信息、日志或凭据。
+  - type: textarea
+    id: need
+    attributes:
+      label: What are you trying to do? / 想完成什么操作？
+      description: Which platform or service is involved, and where do you get stuck? 涉及哪个平台或服务，哪一步不方便？
+    validations:
+      required: true
+  - type: textarea
+    id: experience
+    attributes:
+      label: How should it work? / 希望如何操作？
+      description: A short example helps us understand the request. 可以举一个简短的例子。
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Current workaround / 现有解决方式

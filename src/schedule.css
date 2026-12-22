@@ -1,0 +1,91 @@
+.schedule .segment button {
+  padding-inline: 4px;
+}
+.scheduleList {
+  max-height: min(55vh, 456px);
+  margin-top: 12px;
+  overflow: auto;
+  scrollbar-width: thin;
+  scroll-padding-top: 35px;
+  overscroll-behavior: contain;
+}
+.scheduleList h3 {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  height: 35px;
+  padding-inline: 8px;
+  font-size: 13px;
+  color: var(--dim);
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+.scheduleList h3 small {
+  font-weight: 450;
+}
+.scheduleRow {
+  width: 100%;
+  min-height: 60px;
+  padding: 8px;
+  display: grid;
+  grid-template-columns: 46px auto 1fr auto 14px;
+  gap: 10px;
+  text-align: left;
+  border-radius: 11px;
+}
+.scheduleRow:hover,
+.scheduleRow:focus-visible {
+  background: var(--row);
+  outline-offset: -3px;
+}
+.scheduleRow time {
+  color: var(--dim);
+  font-weight: 550;
+}
+.scheduleRow > svg {
+  color: var(--muted);
+}
+.scheduleRemaining {
+  display: inline-flex;
+  gap: 6px;
+  align-items: baseline;
+}
+.scheduleRemaining .low {
+  color: var(--orange);
+}
+.scheduleNote {
+  display: block;
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+  margin-top: 8px;
+  text-align: center;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .scheduleList {
+    animation: scheduleIn 180ms ease-out;
+  }
+  @keyframes scheduleIn {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+  }
+}
+@media (max-width: 420px) {
+  .schedule .segment button {
+    flex: auto;
+    font-size: 11px;
+  }
+  .scheduleRow {
+    gap: 6px;
+    padding-inline: 4px;
+  }
+  .scheduleRemaining {
+    flex-direction: column;
+    gap: 2px;
+    align-items: end;
+  }
+}

@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 376" width="1280" height="376" role="img" aria-labelledby="title desc">
+ <title id="title">QuotaPilot</title>
+ <desc id="desc">Gemini, Antigravity and Codex for macOS and Windows. Three colored rings represent remaining quota.</desc>
+ <defs>
+  <linearGradient id="sky" x2="1" y2=".4"><stop stop-color="#0A162A"/><stop offset=".72" stop-color="#102649"/><stop offset="1" stop-color="#161C41"/></linearGradient>
+  <radialGradient id="glow"><stop stop-color="#226EF3" stop-opacity=".34"/><stop offset="1" stop-color="#2838B9" stop-opacity="0"/></radialGradient>
+  <pattern id="field" width="32" height="32" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.2" fill="#fff" opacity=".14"/></pattern>
+  <clipPath id="outer"><rect width="1280" height="376" rx="32"/></clipPath>
+ </defs>
+ <g clip-path="url(#outer)">
+  <rect width="1280" height="376" fill="url(#sky)"/>
+  <circle cx="1015" cy="193" r="520" fill="url(#glow)"/>
+  <path fill="url(#field)" d="M700 0h580v376H700z"/>
+  <g transform="translate(1022,188)">
+   <g fill="none" stroke="#AAC7FF" stroke-opacity=".14"><circle r="188"/><circle r="232"/><circle r="284"/></g>
+   <circle cx="-170" cy="80" r="5" fill="#55DBCA"/><circle cx="208" cy="-103" r="5" fill="#886EFD"/>
+   <linearGradient id="c0" x1=".4" y1="0" x2="1" y2=".8"><stop stop-color="#65C6FF"/><stop offset="1" stop-color="#397AFF"/></linearGradient>
+ <circle r="145" fill="none" stroke="#65C6FF" stroke-opacity=".12" stroke-width="20"/>
+ <circle r="145" fill="none" stroke="url(#c0)" stroke-width="20" stroke-linecap="round" stroke-dasharray="747.07 1000" transform="rotate(-90)"/>
+ <circle cx="-131.20" cy="-61.74" r="4.5" fill="#fff"/><linearGradient id="c1" x1=".4" y1="0" x2="1" y2=".8"><stop stop-color="#CC9AFF"/><stop offset="1" stop-color="#8750F6"/></linearGradient>
+ <circle r="113" fill="none" stroke="#CC9AFF" stroke-opacity=".12" stroke-width="20"/>
+ <circle r="113" fill="none" stroke="url(#c1)" stroke-width="20" stroke-linecap="round" stroke-dasharray="397.6 1000" transform="rotate(-90)"/>
+ <circle cx="-41.60" cy="105.06" r="4.5" fill="#fff"/><linearGradient id="c2" x1=".4" y1="0" x2="1" y2=".8"><stop stop-color="#6FFADE"/><stop offset="1" stop-color="#0DB6AA"/></linearGradient>
+ <circle r="81" fill="none" stroke="#6FFADE" stroke-opacity=".12" stroke-width="20"/>
+ <circle r="81" fill="none" stroke="url(#c2)" stroke-width="20" stroke-linecap="round" stroke-dasharray="463.13 1000" transform="rotate(-90)"/>
+ <circle cx="-43.40" cy="-68.39" r="4.5" fill="#fff"/>
+   <path d="M-32 8 28-29 8 36 0 7Z" fill="#E0F1FF" stroke="#E0F1FF" stroke-linejoin="round" stroke-width="6"/>
+   <path d="M0 7 28-29 8 36Z" fill="#74BDFF"/>
+  </g>
+  <g fill="none" transform="translate(80,77) scale(.096)"><defs><linearGradient id="o" x1="0.3" y1="0" x2="0.65" y2="1"><stop stop-color="#5ec6ff"/><stop offset=".54" stop-color="#147aff"/><stop offset="1" stop-color="#284af0"/></linearGradient><linearGradient id="i" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#c3e5ff"/></linearGradient></defs>
+ <rect x="26" y="26" width="972" height="972" rx="238" fill="url(#o)"/>
+ <path d="M838 519A324 324 0 1 1 526 188" stroke="white" stroke-width="79" stroke-linecap="round" stroke-opacity=".46"/>
+ <path d="M198 591A324 324 0 0 1 526 188" stroke="white" stroke-width="79" stroke-linecap="round"/>
+ <path d="M769 228Q813 211 799 254L581 704Q559 743 541 701L478 546L319 483Q280 465 318 446Z" fill="url(#i)"/>
+ <path d="M478 546L799 228L542 700Z" fill="#c4e7ff" fill-opacity=".72"/>
+</g>
+  <g font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif">
+   <text x="200" y="154" fill="white" font-weight="700" letter-spacing="-2.2" font-size="86">QuotaPilot</text>
+   <text x="84" y="238" fill="#E2EEFF" font-size="33" font-weight="500" letter-spacing="-.8">Gemini   ·   Antigravity   ·   Codex</text>
+   <text x="85" y="292" fill="#98B1D9" font-size="24" letter-spacing=".8">macOS   /   Windows</text>
+  </g>
+ </g>
+</svg>

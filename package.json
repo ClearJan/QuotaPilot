@@ -1,0 +1,33 @@
+{
+  "name": "quotapilot",
+  "version": "2.4.0-beta.1",
+  "private": true,
+  "description": "A desktop quota dashboard and account switcher for Gemini, Antigravity and Codex.",
+  "license": "MIT",
+  "repository": "github:ClearJan/QuotaPilot",
+  "engines": { "node": ">=24" },
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port 1420 --strictPort",
+    "build": "tsc --noEmit && vite build",
+    "tauri": "tauri",
+    "test": "node --experimental-strip-types --test tests/*.test.mjs",
+    "check": "npm run test && npm run build && cargo test --manifest-path src-tauri/Cargo.toml",
+    "demo": "npm run build && node scripts/preview.mjs"
+  },
+  "dependencies": {
+    "@tauri-apps/api": "^2",
+    "react": "^19",
+    "react-dom": "^19",
+    "lucide-react": "^0.577.0"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "typescript": "^5.9.3",
+    "vite": "^7",
+    "@vitejs/plugin-react": "^5",
+    "prettier": "^3.6.2"
+  }
+}

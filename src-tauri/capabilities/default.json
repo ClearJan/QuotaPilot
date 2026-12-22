@@ -1,0 +1,6 @@
+{
+  "identifier": "desktop-local",
+  "description": "Only local QuotaPilot pages can access desktop APIs",
+  "windows": ["main", "tray"],
+  "permissions": ["core:default", "core:window:allow-start-dragging"]
+}

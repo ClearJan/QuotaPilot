@@ -1,0 +1,67 @@
+name: Bug report / 问题反馈
+description: Report a reproducible problem with QuotaPilot. 可用中文或英文填写。
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Issues are public. For security concerns, follow the [security policy](https://github.com/ClearJan/QuotaPilot/blob/main/SECURITY.md).
+        Use demo data or replace account names with A and B. Avoid real screenshots and raw logs.
+
+        这里的内容公开可见。请用演示数据或 A、B 代称账号，不要粘贴真实账号截图或原始日志。安全问题请按上方链接私下报告。
+  - type: input
+    id: version
+    attributes:
+      label: QuotaPilot version / 软件版本
+      description: Check the bottom of Settings. 在设置页底部查看。
+      placeholder: 2.4.0-beta.1
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: OS, version and CPU / 系统版本与处理器
+      placeholder: macOS 15, Apple silicon / Windows 11, x64
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Affected area / 涉及功能
+      multiple: true
+      options:
+        - Gemini
+        - Antigravity
+        - Codex
+        - Dashboard or settings / 总览或设置
+        - Tray or widget / 托盘或小组件
+        - Installation or packaging / 安装或打包
+        - Other / 其他
+    validations:
+      required: true
+  - type: input
+    id: client
+    attributes:
+      label: Related client and CLI versions / 相关客户端和命令行版本
+      description: Include the browser engine version for a web login issue, if known. 涉及网页登录时可附 WebView2 或 Safari 版本。
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to reproduce / 复现步骤
+      description: Include the account mode and whether the client was already running. 请说明账号模式及客户端当时是否已启动。
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Expected and actual results / 预期和实际表现
+      description: Paraphrase the error message. 请用自己的话描述错误提示。
+    validations:
+      required: true
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy / 隐私
+      options:
+        - label: I removed emails, tokens, cookies, login URLs, private paths, logs and account files. 已移除邮箱、凭据、登录链接、本机路径、日志和账号文件。
+          required: true

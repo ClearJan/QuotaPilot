@@ -1,0 +1,162 @@
+name: Desktop builds
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: desktop-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref_type != 'tag' }}
+
+jobs:
+  desktop:
+    name: Test and package on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 55
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, windows-latest]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+
+      - name: Verify package versions and release tag
+        shell: bash
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const { version } = require('./package.json');
+          const lock = require('./package-lock.json');
+          const cargo = fs.readFileSync('src-tauri/Cargo.toml', 'utf8').match(/^version\s*=\s*"([^"]+)"/m)?.[1];
+          const tauri = require('./src-tauri/tauri.conf.json').version;
+          if (!/^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$/.test(version) ||
+              [lock.version, lock.packages[''].version, cargo, tauri].some(v => v !== version))
+            throw Error('The npm, Cargo and Tauri versions must match');
+          if (process.env.GITHUB_REF_TYPE === 'tag' && process.env.GITHUB_REF_NAME !== 'v' + version)
+            throw Error('Expected tag v' + version);
+          fs.appendFileSync(process.env.GITHUB_ENV, 'APP_VERSION=' + version + '\n');
+          NODE
+
+      - name: Set up Rust and install locked frontend dependencies
+        shell: bash
+        run: |
+          rustup toolchain install stable --profile minimal --component clippy,rustfmt --no-self-update
+          rustup default stable
+          npm ci --no-audit --no-fund
+
+      - name: Test the frontend, demo export and native code
+        shell: bash
+        run: |
+          npm test
+          npm run demo
+          cargo fmt --manifest-path src-tauri/Cargo.toml --check
+          cargo test --manifest-path src-tauri/Cargo.toml --locked
+          cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets --locked -- -D warnings
+
+      - name: Build and check the universal macOS app and widget
+        if: runner.os == 'macOS'
+        timeout-minutes: 30
+        shell: bash
+        run: |
+          rustup target add x86_64-apple-darwin aarch64-apple-darwin
+          bash scripts/macos.sh --universal
+          app=release/QuotaPilot.app/Contents
+          for arch in arm64 x86_64; do
+            lipo "$app/MacOS/QuotaPilot" -verify_arch "$arch"
+            lipo "$app/PlugIns/QuotaPilotWidget.appex/Contents/MacOS/QuotaPilotWidget" -verify_arch "$arch"
+          done
+          "$app/MacOS/QuotaPilot" --self-check
+          test -s "release/QuotaPilot-$APP_VERSION-macOS-universal.dmg"
+
+      - name: Install WebView2 if the Windows runner lacks the runtime
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $edge = 'Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}'
+          $paths = @("HKLM:\SOFTWARE\WOW6432Node\$edge", "HKCU:\SOFTWARE\$edge")
+          $versions = Get-ItemPropertyValue -Path $paths -Name pv -ErrorAction SilentlyContinue
+          if (-not ($versions | Where-Object { $_ -and $_ -ne '0.0.0.0' })) {
+            $setup = Join-Path $env:RUNNER_TEMP 'WebView2Setup.exe'
+            Invoke-WebRequest 'https://go.microsoft.com/fwlink/p/?LinkId=2124703' -OutFile $setup
+            $signature = Get-AuthenticodeSignature -FilePath $setup
+            if ($signature.Status -ne 'Valid' -or $signature.SignerCertificate.Subject -notmatch 'CN=Microsoft Corporation,') {
+              throw 'Unexpected WebView2 installer signature'
+            }
+            $install = Start-Process -FilePath $setup -ArgumentList '/silent', '/install' -Wait -PassThru
+            if ($install.ExitCode -ne 0) { throw 'WebView2 setup failed' }
+          }
+
+      - name: Build and check the Windows x64 app and NSIS package
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          npm run tauri build -- --bundles nsis
+          if ($LASTEXITCODE -ne 0) { throw 'NSIS build failed' }
+          $app = Start-Process -FilePath 'src-tauri/target/release/QuotaPilot.exe' -ArgumentList '--self-check' -PassThru
+          if (!$app.WaitForExit(90000) -or $app.ExitCode -ne 0) { throw 'Windows desktop self-check failed' }
+          $setup = @(Get-ChildItem 'src-tauri/target/release/bundle/nsis' -File -Filter '*x64*setup.exe')
+          if ($setup.Count -ne 1 -or $setup[0].Length -eq 0) { throw 'Expected one Windows x64 installer' }
+          Copy-Item -LiteralPath $setup[0].FullName -Destination "release/QuotaPilot-$env:APP_VERSION-Windows-x64-setup.exe"
+
+      - name: Archive the checked installer
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: QuotaPilot-${{ runner.os }}
+          path: |
+            release/QuotaPilot-*.dmg
+            release/QuotaPilot-*.exe
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+
+  # A version tag can publish only after both builds succeed.
+  # Never check out or execute project code in the write-enabled job.
+  publish:
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    needs: desktop
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: QuotaPilot-*
+          path: release
+          merge-multiple: true
+      - name: Verify both assets, generate checksums and publish
+        working-directory: release
+        shell: bash
+        env:
+          GH_REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          mac="QuotaPilot-$version-macOS-universal.dmg"
+          win="QuotaPilot-$version-Windows-x64-setup.exe"
+          test -s "$mac"
+          test -s "$win"
+          sha256sum "$mac" "$win" > SHA256SUMS.txt
+          sha256sum --check SHA256SUMS.txt
+          flags=()
+          if [[ "$version" == *-* ]]; then
+            flags+=(--prerelease --latest=false)
+          fi
+          gh release create "$GITHUB_REF_NAME" --verify-tag \
+            --title "QuotaPilot $version" --generate-notes "${flags[@]}" \
+            --notes 'macOS 14+ (Intel and Apple silicon, ad hoc signed, unnotarized) · Windows x64 (unsigned NSIS installer). Desktop switching is experimental. Save your work before restarting a client.
+
+          桌面切号为实验功能，重启客户端前请先保存工作。macOS 安装包仅有临时签名，未经公证。Windows 安装程序未签名。' \
+            "$mac" "$win" SHA256SUMS.txt
