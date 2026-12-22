@@ -39,6 +39,8 @@ Pull requests, pushes to `main` and manual runs of [Desktop builds](.github/work
 
 For a public release, align the versions in `package.json`, `package-lock.json`, `src-tauri/Cargo.toml`, `src-tauri/Cargo.lock` and `src-tauri/tauri.conf.json`. Push a matching `v<version>` tag only when ready to publish. The release job attaches a universal macOS DMG, a Windows x64 NSIS installer and `SHA256SUMS.txt`. A suffix such as `-beta.1` marks a prerelease.
 
+If GitHub cannot assign a runner, retry the affected jobs from the **Actions** tab. Check whether you are viewing a branch or tag run first. For tags using this workflow, a retry leaves an existing release with both installers and checksums unchanged. If any required file is missing, publication stops for manual review.
+
 ## 中文指南
 
 - 欢迎使用中文提交问题和改动。安全问题请按 [SECURITY.md](SECURITY.md) 私下报告。不要上传真实邮箱、凭据、账号文件、登录链接或原始日志。
@@ -46,3 +48,4 @@ For a public release, align the versions in `package.json`, `package-lock.json`,
 - 桌面开发模式 `npm run tauri dev` 会访问本机配置。请先关闭网页预览，并使用独立测试环境。重启客户端前请保存工作。
 - 提交前运行上面的检查命令。涉及界面时请验证中英文、深浅色和隐私模式，注明已测平台和未验证的场景。
 - 主分支推送、拉取请求和手动运行只会验证并打包。推送与软件版本一致的 `v` 开头的标签会触发公开发布。
+- 如果 GitHub 未能分配构建机，在 **Actions** 中确认是分支还是标签任务，再重试受影响的任务。使用此流程的标签重试时会保留已有的完整发布，若缺少任一安装包或校验文件则停止并提示人工检查。

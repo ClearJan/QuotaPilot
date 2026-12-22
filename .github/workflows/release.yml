@@ -1,4 +1,5 @@
 name: Desktop builds
+run-name: Desktop builds · ${{ github.ref_type }} ${{ github.ref_name }} · ${{ github.event_name }}
 
 on:
   push:
@@ -16,13 +17,15 @@ concurrency:
 
 jobs:
   desktop:
-    name: Test and package on ${{ matrix.os }}
+    name: ${{ github.ref_type == 'tag' && 'Tag' || 'CI' }} · Test and package on ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 55
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-15, windows-latest]
+        # Use the Intel pool when ARM runners are capacity constrained.
+        # scripts/macos.sh builds both architectures on either host.
+        os: [macos-15-intel, windows-latest]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -150,6 +153,28 @@ jobs:
           test -s "$win"
           sha256sum "$mac" "$win" > SHA256SUMS.txt
           sha256sum --check SHA256SUMS.txt
+
+          # A maintainer may have published this tag while the builds were queued.
+          existing="$RUNNER_TEMP/existing-release.json"
+          status=$(curl --silent --show-error --output "$existing" --write-out '%{http_code}' \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            "$GITHUB_API_URL/repos/$GH_REPO/releases/tags/$GITHUB_REF_NAME")
+          case "$status" in
+            200)
+              if ! jq -e --arg tag "$GITHUB_REF_NAME" --arg mac "$mac" --arg win "$win" '
+                .tag_name == $tag and .draft == false and
+                ([$mac, $win, "SHA256SUMS.txt"] - [.assets[] | select(.state == "uploaded" and .size > 0) | .name] == [])
+              ' "$existing" >/dev/null; then
+                echo "::error::Existing release is incomplete or unexpected. Inspect it before retrying."
+                exit 1
+              fi
+              echo "Release $GITHUB_REF_NAME already has both installers and checksums. Leaving it unchanged."
+              exit 0
+              ;;
+            404) ;; # No release yet.
+            *) echo "::error::Release lookup failed (HTTP $status)"; exit 1 ;;
+          esac
+
           flags=()
           if [[ "$version" == *-* ]]; then
             flags+=(--prerelease --latest=false)
